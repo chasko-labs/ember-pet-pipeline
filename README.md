@@ -86,6 +86,14 @@ the full cat-specific repo is public at [chasko-labs/muse-ember-buddy-loop](http
 
 original photos never leave the machine that holds them, and they are never committed. the trace stores prompts, replies, and file names, not images; publish a canonical ledger with names replaced by stable ids, and run `scripts/check_ledger.py` before you push. the gate also reads `LEAK_DENYLIST_FILE`, one regular expression per line, for names that are private to you. keep that file outside the repo.
 
+## checks before a push
+
+there is no hosted ci. the gate is `scripts/hooks/pre-push`: the unit tests, then the publish gate on the sample trace. run it per command, without changing the shared git config:
+
+```bash
+git -c core.hooksPath=scripts/hooks push
+```
+
 ## license
 
 mit. see [LICENSE](LICENSE).
