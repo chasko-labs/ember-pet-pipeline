@@ -88,6 +88,14 @@ def test_a_named_denylist_file_that_is_missing_is_an_error(tmp_path, monkeypatch
         g.denylist()
 
 
+def test_main_with_a_missing_denylist_prints_the_reason_not_a_traceback(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("LEAK_DENYLIST_FILE", str(tmp_path / "nope.txt"))
+    assert g.main([str(write(tmp_path, "clean"))]) == 1
+    out = capsys.readouterr().out
+    assert "Traceback" not in out
+    assert "cannot read" in out
+
+
 def test_a_missing_ledger_fails_and_prints_only_the_reason(tmp_path, capsys):
     missing = tmp_path / "nope.jsonl"
     assert g.main([str(missing)]) == 1

@@ -66,7 +66,12 @@ def _label(path):
 def main(argv=None):
     """scan each path and print one line per file. returns 0 when every file is clean, 1 otherwise."""
     paths = list(argv) if argv else [str(ROOT / DEFAULT_LEDGER)]
-    extra = denylist()
+    try:
+        extra = denylist()
+    except OSError as exc:
+        # the message can carry the private path, so only the reason is printed
+        print(f"FAIL denylist: cannot read ({exc.strerror})")
+        return 1
     if not extra:
         print("note: LEAK_DENYLIST_FILE is not set, only the generic patterns ran")
     total = len(PATTERNS) + len(extra)

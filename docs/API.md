@@ -16,7 +16,7 @@ def parse_json(text) -> object:
     """strip code fences, parse; repair the one seen defect: objects in an array with no comma"""
 
 class EmberClient:
-    def __init__(self, *, api_base="https://api.meta.ai/v1", api_key=None, model="muse-ember-1.0",
+    def __init__(self, *, api_base=None, api_key=None, model=None,
                  effort="minimal", price=None, max_images=50, trace_path=None, run_id=None,
                  stage=None, timeout=600, retries=8): ...
     def cost(self, usage) -> float: ...
