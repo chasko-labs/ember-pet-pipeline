@@ -1,0 +1,23 @@
+{
+  "pet": {
+    "name": "Mochi",
+    "species": "cat",
+    "identity": "a white cat with a dark brown and black mackerel tabby cap and saddle",
+    "references": ["data_ref/front.jpg", "data_ref/side.jpg"],
+    "anchors": [
+      "white inverted-V blaze, white muzzle, cheeks and chin",
+      "pink nose, both eyes the same color",
+      "tabby markings on the head",
+      "mackerel tabby saddle on the back, shoulders and flanks, to mid-flank only",
+      "white chest, belly, all four legs and paws",
+      "ringed tail with a solid dark tip, natural length",
+      "short coat, slim long body, large upright ears, reads as an adult"
+    ]
+  },
+  "dataset": "mochi-photo-v1",
+  "batch": 8,
+  "workers": 8,
+  "image_side": 512,
+  "effort": "minimal",
+  "data_dir": "data"
+}

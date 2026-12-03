@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# the repo gate. there is no hosted ci, so this is it.
+#   unit tests, then the publish gate on the sample trace.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+
+python3 -m pytest tests/ -q
+python3 scripts/check_ledger.py trace/sample.jsonl

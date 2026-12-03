@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+pipeline/pet.json
+data/
+work/
+trace/ember_calls.jsonl
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.heic
+!trace/sample.jsonl
