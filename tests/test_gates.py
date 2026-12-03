@@ -96,6 +96,26 @@ def test_main_with_a_missing_denylist_prints_the_reason_not_a_traceback(tmp_path
     assert "cannot read" in out
 
 
+def test_an_invalid_denylist_regex_prints_the_entry_number_not_the_pattern(tmp_path, monkeypatch, capsys):
+    deny = tmp_path / "deny.txt"
+    deny.write_text("(unclosed\n")
+    monkeypatch.setenv("LEAK_DENYLIST_FILE", str(deny))
+    assert g.main([str(write(tmp_path, "clean"))]) == 1
+    out = capsys.readouterr().out
+    assert "Traceback" not in out
+    assert "entry 1" in out and "(unclosed" not in out
+
+
+def test_a_non_utf8_denylist_prints_the_reason(tmp_path, monkeypatch, capsys):
+    deny = tmp_path / "deny.txt"
+    deny.write_bytes(b"\xff\xfe\x00")
+    monkeypatch.setenv("LEAK_DENYLIST_FILE", str(deny))
+    assert g.main([str(write(tmp_path, "clean"))]) == 1
+    out = capsys.readouterr().out
+    assert "Traceback" not in out
+    assert "utf-8" in out
+
+
 def test_a_missing_ledger_fails_and_prints_only_the_reason(tmp_path, capsys):
     missing = tmp_path / "nope.jsonl"
     assert g.main([str(missing)]) == 1

@@ -34,14 +34,24 @@ PATTERNS = {
 
 def denylist(env=None):
     """{'denylist entry N': regex} from the file named by LEAK_DENYLIST_FILE, or {} when the variable is unset.
-    a named file that does not exist raises OSError."""
+    a named file that does not exist raises OSError. an unreadable, non-utf-8 or invalid-regex file raises
+    ValueError with the reason and, for a bad regex, only the entry number: the pattern text is private."""
     source = os.environ if env is None else env
     name = source.get("LEAK_DENYLIST_FILE")
     if not name:
         return {}
-    lines = [line.strip() for line in Path(name).read_text(encoding="utf-8").splitlines()]
+    try:
+        lines = [line.strip() for line in Path(name).read_text(encoding="utf-8").splitlines()]
+    except UnicodeDecodeError:
+        raise ValueError("denylist is not utf-8 text") from None
     entries = [line for line in lines if line and not line.startswith("#")]
-    return {f"denylist entry {i}": re.compile(rx, re.I) for i, rx in enumerate(entries, 1)}
+    out = {}
+    for i, rx in enumerate(entries, 1):
+        try:
+            out[f"denylist entry {i}"] = re.compile(rx, re.I)
+        except re.error:
+            raise ValueError(f"denylist entry {i} is not a valid regex") from None
+    return out
 
 
 def scan(path, extra=None):
@@ -71,6 +81,9 @@ def main(argv=None):
     except OSError as exc:
         # the message can carry the private path, so only the reason is printed
         print(f"FAIL denylist: cannot read ({exc.strerror})")
+        return 1
+    except ValueError as exc:
+        print(f"FAIL {exc}")
         return 1
     if not extra:
         print("note: LEAK_DENYLIST_FILE is not set, only the generic patterns ran")
