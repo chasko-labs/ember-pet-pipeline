@@ -80,7 +80,7 @@ the same in every repo, for people and agents:
 - documented in the README, run it when the task needs it: `git clone https://github.com/chasko-labs/ember-pet-pipeline.git` (README.md:34)
 - in `ember-pet-pipeline/`, setup or build, documented in the README: `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt` (README.md:36)
 - documented in the README, run it when the task needs it: `git -c core.hooksPath=scripts/hooks push` (README.md:96)
-- python tests: `python3 -m pytest -q tests`
+- python tests, the usual command for the tests/ directory: `python3 -m pytest -q tests` (tests)
 - the README and other docs in this repo may name more commands than this list. read the section that matches the task before running one
 - where this repo's README, AGENTS.md or other docs set a stricter rule (a human approval before merge, a release step, a protected file), that rule wins over this file
 
