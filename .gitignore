@@ -13,3 +13,4 @@ trace/ember_calls.jsonl
 *.webp
 *.heic
 !trace/sample.jsonl
+.scratch/
