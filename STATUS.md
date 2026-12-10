@@ -4,7 +4,8 @@
 
 - added `STATUS.md`, `evals/tasks.json`, `bin/check` plus `.githooks/pre-push`, `docs/references/`, `docs/fleet-field-notes.md`, and `runs/README.md` to match the [ergo](https://github.com/BryanChasko/ergo) standard.
 - private tooling is unchanged: `emberfleet/` client and fleet, `pipeline/` stages, `scripts/check_ledger.py`, `trace/` per-attempt rows.
-- owed: re-read of the meta pricing page for ember 1.1 vs 1.0 per-token rates and the 1.0 long-context over-200k billing line before publishing totals; live 1,752-picture buddy-loop spend row not re-executed here.
+- 2026-12-10 pricing re-read landed in code: per-model tables for 1.0 (0.10/0.004/0.50) and 1.1 (0.07/0.002/0.35), 1.0 long-context tier (0.30/0.012/1.50) past 200k prompt tokens, explicit overrides win; 1.1 long-context tier unpublished so 1.1 keeps base.
+- owed: restating past ledger totals at corrected rates; live 1,752-picture buddy-loop spend row not re-executed here.
 
 ## 2026-12-10 fleet heuristics in use
 
