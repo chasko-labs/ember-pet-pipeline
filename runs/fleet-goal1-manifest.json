@@ -112,6 +112,20 @@
         "workers": 1
       },
       "owner": "live-proof-lead",
+      "proof": {
+        "check_trace": "triage rows 40 traced by name 40 error rows 0 calls 5 no file list 0 ok",
+        "cost_usd": 0.002854,
+        "date_utc": "2026-12-10",
+        "error_rows": 0,
+        "eye_read": "solid-color frames judged is_pet false usable false with sensible why strings",
+        "input_tokens": 15280,
+        "key_source": "SSM /heraldstack/shared/meta-model-api-key via profile aerospaceug-admin region us-east-1 at runtime into env only",
+        "output_tokens": 3123,
+        "photos": "40 synthetic 640x480 jpeg staged at /tmp/shard8-proof (photo-001..032 sample, photo-033..040 test request); no repo library exists",
+        "requests": "5 (4 sample batches of 8 + 1 test batch of 8), workers 1, batch 8, 512px, minimal effort, muse-ember-1.1, run shard8-proof-20261210",
+        "rows_judged": 40,
+        "trace": "trace/shard8-proof-20261210.jsonl (check_ledger clean, 0 matches)"
+      },
       "title": "live fleet proof: sample-32 plus one 8-photo test request on 1 worker"
     }
   ],
