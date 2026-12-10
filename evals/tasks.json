@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "model": "muse-ember-1.1",
+  "status": "planned",
+  "roadmap": "docs/agent-toolbox-roadmap.md",
+  "rules": {
+    "no_live_calls_in_check": true,
+    "fixtures_before_real_tasks": true,
+    "experiment_budget_usd": 100,
+    "task_qualification": "base-fail-reference-pass",
+    "sample_32_before_full_run": true,
+    "one_request_one_json_schema_keyed_by_k": true
+  },
+  "tracks": [
+    {
+      "id": "ember-fixture-triage-32",
+      "model": "muse-ember-1.1",
+      "repository": "chasko-labs/ember-pet-pipeline",
+      "tasks": ["fixture/triage-32"],
+      "acceptance": "the cookbook sample of 32 photos triages through the fleet with every judged row joined to a successful trace call",
+      "metrics": [
+        "passed",
+        "wall_s",
+        "photo_requests",
+        "output_tokens",
+        "cost_usd"
+      ]
+    },
+    {
+      "id": "ember-fleet-shard-sweep",
+      "model": "muse-ember-1.1",
+      "repository": "chasko-labs/ember-pet-pipeline",
+      "tasks": [
+        "shard-0",
+        "shard-1",
+        "shard-2",
+        "shard-3",
+        "shard-4",
+        "shard-5",
+        "shard-6",
+        "shard-7"
+      ],
+      "acceptance": "8 workers sweep all shards with resume from the jsonl manifest, fsynced trace per attempt, and deterministic gates separate from ember scores",
+      "metrics": [
+        "passed",
+        "wall_s",
+        "photo_requests",
+        "output_tokens",
+        "cost_usd",
+        "retry_count",
+        "error_rows"
+      ]
+    }
+  ]
+}

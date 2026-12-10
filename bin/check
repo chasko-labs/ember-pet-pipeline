@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$repo_root"
+
+ruff format --check emberfleet pipeline tests 2>/dev/null || python3 -m py_compile emberfleet/*.py pipeline/*.py
+python3 -m pytest tests/ -q
+python3 scripts/check_ledger.py trace/sample.jsonl
+shellcheck bin/check .githooks/pre-push
+shfmt -d bin/check .githooks/pre-push
