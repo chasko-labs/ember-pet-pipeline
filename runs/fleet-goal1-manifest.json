@@ -1,0 +1,130 @@
+{
+  "branch": "agent/20261210-ember-fleet-goal1",
+  "done_gates_global": [
+    "bin/check green (pytest offline + check_ledger on trace/sample.jsonl)",
+    "no live Meta calls in check gate (evals/tasks.json rules.no_live_calls_in_check)",
+    "no secrets printed or committed; Meta key from SSM at runtime only (shard-8)"
+  ],
+  "fleet_defaults": {
+    "batch": 8,
+    "effort": "minimal",
+    "image_side_px": 512,
+    "model": "muse-ember-1.1",
+    "sizing_rule": "start at 8 workers, size from live x-ratelimit-remaining headers (docs/PATTERN.md)"
+  },
+  "frozen_at_utc": "2026-12-11",
+  "goal": "ember fleet goal-1 backlog freeze: 8 shards, sample-32 before fan-out, every judged row joined to a traced call",
+  "shards": [
+    {
+      "done_gate": "offline spark-open fixture passes under bin/check with zero live calls; fixture name and seed recorded in evals; no hf repo or size cited beyond docs/references/official.md (spark open 816b, no ember weights entry)",
+      "id": "shard-1-spark-open-fixture",
+      "input": [
+        "docs/references/official.md open-weight-models entry (spark open 816b, zero ember weights entries)",
+        "evals/tasks.json rules.fixtures_before_real_tasks and rules.no_live_calls_in_check",
+        "bin/check + tests/ offline fake-Ember harness"
+      ],
+      "owner": "fixture-lead",
+      "title": "spark-open fixture run prep"
+    },
+    {
+      "done_gate": "offline glimmer-open fixture passes under bin/check with zero live calls; fixture name and seed recorded in evals; no hf repo or size cited beyond docs/references/official.md (glimmer 30b)",
+      "id": "shard-2-glimmer-open-fixture",
+      "input": [
+        "docs/references/official.md open-weight-models entry (glimmer 30b)",
+        "evals/tasks.json rules.fixtures_before_real_tasks and rules.no_live_calls_in_check",
+        "bin/check + tests/ offline fake-Ember harness"
+      ],
+      "owner": "fixture-lead",
+      "title": "glimmer-open fixture run prep"
+    },
+    {
+      "done_gate": "per-token rates for muse-ember-1.1 vs 1.0 plus the 1.0 long-context over-200k billing line re-read from the Meta pricing page (url + read date recorded); emberfleet/client.py PRICE table confirmed or corrected in the same diff; no spend totals published until this lands",
+      "id": "shard-3-pricing-reread",
+      "input": [
+        "Meta pricing page (live re-read, url + date)",
+        "emberfleet/client.py PRICE = {in 0.10, cached 0.004, out 0.50} USD per 1M tokens, standard mode (docs/API.md)",
+        "docs/references/official.md conflicts line + STATUS.md owed line on the same re-read"
+      ],
+      "owner": "pricing-lead",
+      "title": "ember pricing re-read 1.1-vs-1.0 plus 200k long-context billing"
+    },
+    {
+      "done_gate": "one metered spend row (source files, working images, training photos, traced ember calls, usd spend with pricing-page revision) appended to docs/fleet-field-notes.md with source named; totals stay unpublished until shard-3 lands",
+      "id": "shard-4-buddy-loop-spend",
+      "input": [
+        "docs/fleet-field-notes.md buddy-loop row (1,001 source files, 969 working images, 572 training photos, 1,516 traced calls, about $2.25)",
+        "STATUS.md owed line: live 1,752-picture buddy-loop spend row not re-executed",
+        "trace/ per-attempt rows + scripts/check_ledger.py gate"
+      ],
+      "owner": "spend-lead",
+      "title": "buddy-loop spend row"
+    },
+    {
+      "done_gate": "cookbook figures reconciled in docs/references/cookbook.md or field-notes (1,251 vs 11,477 requests; 0.67m vs 4.99m output tokens; 87 percent album agreement; 8 photos, 512 px, minimal effort, capacity 17) with recipe url + read date; any disagreement with a measured trace/ run is reported next to the published figure",
+      "id": "shard-5-cookbook-reconciliation",
+      "input": [
+        "docs/references/cookbook.md fleet pattern + settings that matter",
+        "docs/fleet-field-notes.md cookbook reference/baseline/settings rows",
+        "docs/references/README.md findings across sources"
+      ],
+      "owner": "cookbook-lead",
+      "title": "cookbook 10k-photo reconciliation"
+    },
+    {
+      "done_gate": "verdict recorded (url + date): whether an ember premier tier or weight drop exists; standard-tier-only statement confirmed or corrected; no size or hf repo cited without a Meta source",
+      "id": "shard-6-premier-watch",
+      "input": [
+        "docs/references/official.md (standard tier only; same request body across spark, ember, wonder)",
+        "Meta model + open-weight-models pages (live re-check, urls + date)"
+      ],
+      "owner": "availability-watch",
+      "title": "premier availability watch"
+    },
+    {
+      "done_gate": "README links the new shard findings (pricing verdict, spend row, cookbook reconciliation, premier verdict, live proof); docs menu (references/README.md) updated; bin/check green",
+      "id": "shard-7-readme-menu",
+      "input": [
+        "README.md the-shape table + case-study table",
+        "docs/references/README.md findings + runs/README.md rules",
+        "shard-3/4/5/6/8 outputs as link targets"
+      ],
+      "owner": "docs-lead",
+      "title": "readme menu growth"
+    },
+    {
+      "done_gate": "32-sample judged and read by eye; one 8-photo test request run on exactly 1 emberfleet worker with fsynced trace row per attempt and check_trace manifest join passing; manifest frozen at runs/fleet-goal1-manifest.json; Meta key sourced from SSM at runtime into env only, never printed, logged, or committed",
+      "id": "shard-8-live-fleet-proof",
+      "input": [
+        "docs/PATTERN.md sample-32 + one-request-one-schema + resume-from-jsonl + trace-is-receipt rules",
+        "evals/tasks.json ember-fixture-triage-32 acceptance (every judged row joined to a successful trace call)",
+        "emberfleet/fleet.py run_batches/shard_items/make_batches + emberfleet/client.py EmberClient (8 retries, 0.5s doubling to 60s cap, Retry-After, redact) + emberfleet/trace.py check_trace join",
+        "pipeline/02_triage.py --limit 32 then full fan-out; pet config pipeline/pet.example.json (batch 8, workers field overridden to 1 for this proof)"
+      ],
+      "live_proof": {
+        "batch": 8,
+        "effort": "minimal",
+        "image_side_px": 512,
+        "key_source": "SSM at runtime into MODEL_API_KEY env only; never printed, logged, or committed",
+        "limit": 32,
+        "model": "muse-ember-1.1",
+        "request": "one 8-photo test request",
+        "runner": "emberfleet run_batches",
+        "workers": 1
+      },
+      "owner": "live-proof-lead",
+      "title": "live fleet proof: sample-32 plus one 8-photo test request on 1 worker"
+    }
+  ],
+  "sources_read": [
+    "docs/PATTERN.md",
+    "docs/TRACE.md",
+    "docs/LESSONS.md",
+    "docs/references/cookbook.md",
+    "docs/fleet-field-notes.md",
+    "evals/tasks.json",
+    "docs/references/official.md",
+    "docs/references/README.md",
+    "docs/API.md",
+    "STATUS.md"
+  ]
+}
