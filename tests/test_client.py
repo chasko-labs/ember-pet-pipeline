@@ -203,6 +203,22 @@ def test_cost_switches_10_to_long_context_over_200k_inputs(trace_path):
     assert c10.cost(long) == pytest.approx(200_001 * 0.30 / 1e6 + 1_000 * 1.50 / 1e6)
 
 
+def test_cost_unknown_model_stays_unknown_not_a_guessed_table(trace_path):
+    assert ec.price_for("muse-ember-9.9") is None
+    c = EmberClient(model="muse-ember-9.9", api_key=ENV_KEY, trace_path=str(trace_path))
+    usage = {"prompt_tokens": 100_000, "completion_tokens": 1_000,
+             "prompt_tokens_details": {"cached_tokens": 0}}
+    assert c.cost(usage) is None
+
+
+def test_trace_cost_usd_is_null_for_an_unknown_model(fake_ember, trace_path):
+    c = EmberClient(model="muse-ember-9.9", api_key=FIXTURE_KEY, trace_path=str(trace_path))
+    fake_ember.enqueue(chat("[]"))
+    assert c.ember(TEXT, files=["a.jpg"]) == "[]"
+    (line,) = trace_lines(trace_path)
+    assert line["cost_usd"] is None
+
+
 def test_cost_explicit_price_wins_over_model_and_length(trace_path):
     fixed = {"in": 1.0, "cached": 1.0, "out": 1.0}
     c = EmberClient(model="muse-ember-1.1", price=fixed, api_key=ENV_KEY,
