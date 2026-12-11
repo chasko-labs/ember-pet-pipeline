@@ -1,5 +1,13 @@
 # ember-pet-pipeline
 
+decision: use this repo when you need repeatable visual judgment over a
+photo library (triage, scoring, captions, checkpoint judging) with
+every judgment kept in a trace you can check. muse ember is api-only:
+no open weights exist, so this repo drives and documents the hosted
+api, and every cost or quality number here is either traced to a run
+or marked owed or null. do not use it to study or self-host ember
+weights; there are none to fetch.
+
 Contributor rules and the command list: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 train a LoRA on your pet's photos with a fleet of Muse Ember judges.
