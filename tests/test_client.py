@@ -212,7 +212,8 @@ def test_cost_unknown_model_stays_unknown_not_a_guessed_table(trace_path):
 
 
 def test_trace_cost_usd_is_null_for_an_unknown_model(fake_ember, trace_path):
-    c = EmberClient(model="muse-ember-9.9", api_key=FIXTURE_KEY, trace_path=str(trace_path))
+    c = EmberClient(api_base=fake_ember.url, model="muse-ember-9.9", api_key=FIXTURE_KEY,
+                    trace_path=str(trace_path))
     fake_ember.enqueue(chat("[]"))
     assert c.ember(TEXT, files=["a.jpg"]) == "[]"
     (line,) = trace_lines(trace_path)
