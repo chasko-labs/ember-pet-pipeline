@@ -180,10 +180,53 @@ def test_parse_json_strips_fences_and_repairs_a_missing_comma():
 
 
 def test_cost_uses_the_cached_input_and_output_prices(client):
+    usage = {"prompt_tokens": 100_000, "completion_tokens": 1_000_000,
+             "prompt_tokens_details": {"cached_tokens": 40_000}}
+    assert client.cost(usage) == pytest.approx(0.006 + 0.00016 + 0.5)
+    assert client.cost(None) == 0
+
+
+def test_cost_uses_the_11_table_for_the_11_model(trace_path):
+    c11 = EmberClient(model="muse-ember-1.1", api_key=ENV_KEY, trace_path=str(trace_path))
     usage = {"prompt_tokens": 1_000_000, "completion_tokens": 1_000_000,
              "prompt_tokens_details": {"cached_tokens": 400_000}}
-    assert client.cost(usage) == pytest.approx(0.06 + 0.0016 + 0.5)
-    assert client.cost(None) == 0
+    assert c11.cost(usage) == pytest.approx(0.042 + 0.0008 + 0.35)
+
+
+def test_cost_switches_10_to_long_context_over_200k_inputs(trace_path):
+    c10 = EmberClient(model="muse-ember-1.0", api_key=ENV_KEY, trace_path=str(trace_path))
+    short = {"prompt_tokens": 200_000, "completion_tokens": 1_000,
+             "prompt_tokens_details": {"cached_tokens": 0}}
+    long = {"prompt_tokens": 200_001, "completion_tokens": 1_000,
+            "prompt_tokens_details": {"cached_tokens": 0}}
+    assert c10.cost(short) == pytest.approx(200_000 * 0.10 / 1e6 + 1_000 * 0.50 / 1e6)
+    assert c10.cost(long) == pytest.approx(200_001 * 0.30 / 1e6 + 1_000 * 1.50 / 1e6)
+
+
+def test_cost_unknown_model_stays_unknown_not_a_guessed_table(trace_path):
+    assert ec.price_for("muse-ember-9.9") is None
+    c = EmberClient(model="muse-ember-9.9", api_key=ENV_KEY, trace_path=str(trace_path))
+    usage = {"prompt_tokens": 100_000, "completion_tokens": 1_000,
+             "prompt_tokens_details": {"cached_tokens": 0}}
+    assert c.cost(usage) is None
+
+
+def test_trace_cost_usd_is_null_for_an_unknown_model(fake_ember, trace_path):
+    c = EmberClient(api_base=fake_ember.url, model="muse-ember-9.9", api_key=FIXTURE_KEY,
+                    trace_path=str(trace_path))
+    fake_ember.enqueue(chat("[]"))
+    assert c.ember(TEXT, files=["a.jpg"]) == "[]"
+    (line,) = trace_lines(trace_path)
+    assert line["cost_usd"] is None
+
+
+def test_cost_explicit_price_wins_over_model_and_length(trace_path):
+    fixed = {"in": 1.0, "cached": 1.0, "out": 1.0}
+    c = EmberClient(model="muse-ember-1.1", price=fixed, api_key=ENV_KEY,
+                    trace_path=str(trace_path))
+    usage = {"prompt_tokens": 300_000, "completion_tokens": 10,
+             "prompt_tokens_details": {"cached_tokens": 0}}
+    assert c.cost(usage) == pytest.approx((300_000 + 10) / 1e6)
 
 
 def test_redact_replaces_the_key_and_any_bearer_token(client):

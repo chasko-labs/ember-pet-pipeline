@@ -19,8 +19,28 @@ from pathlib import Path
 DEFAULT_API_BASE = "https://api.meta.ai/v1"
 DEFAULT_MODEL = "muse-ember-1.0"
 
-# usd per 1M tokens, Standard mode, requests up to 200K input tokens
-PRICE = {"in": 0.10, "cached": 0.004, "out": 0.50}
+# usd per 1M tokens, Standard mode. 1.0 base covers requests up to
+# 200K input tokens; over 200K the whole 1.0 request bills at the
+# long-context tier. 1.1 long-context tier is unpublished: unknown
+# stays unknown, so 1.1 always uses its base table here.
+PRICES = {
+    "muse-ember-1.0": {"in": 0.10, "cached": 0.004, "out": 0.50},
+    "muse-ember-1.1": {"in": 0.07, "cached": 0.002, "out": 0.35},
+}
+PRICE = PRICES["muse-ember-1.0"]
+LONG_CONTEXT_10 = {"in": 0.30, "cached": 0.012, "out": 1.50}
+LONG_CONTEXT_INPUT_TOKENS = 200_000
+
+
+def price_for(model, prompt_tokens=0):
+    """base table by model, long-context tier for 1.0 over 200K inputs.
+
+    an unknown model has no published table: return None so cost stays
+    unknown (null in the trace), never a guessed table."""
+    table = PRICES.get(model)
+    if model == "muse-ember-1.0" and (prompt_tokens or 0) > LONG_CONTEXT_INPUT_TOKENS:
+        return LONG_CONTEXT_10
+    return table
 MAX_IMAGES = 50
 MAX_BACKOFF = 60.0
 RETRY_STATUS_OK = (408, 409, 429)
@@ -87,7 +107,8 @@ class EmberClient:
         self.api_key = api_key if api_key is not None else os.environ.get("MODEL_API_KEY", "")
         self.model = model or os.environ.get("EMBER_MODEL") or DEFAULT_MODEL
         self.effort = effort
-        self.price = price or PRICE
+        self.price = price or price_for(self.model)
+        self._price_override = price
         self.max_images = max_images
         self.trace_path = Path(trace_path) if trace_path else Path.cwd() / "trace" / "ember_calls.jsonl"
         self.run_id = run_id or os.environ.get("RUN_ID") or "unset"
@@ -97,9 +118,13 @@ class EmberClient:
 
     def cost(self, usage):
         u = usage or {}
+        prompt = u.get("prompt_tokens", 0) or 0
+        table = self._price_override or price_for(self.model, prompt)
+        if table is None:
+            return None
         cached = (u.get("prompt_tokens_details") or {}).get("cached_tokens", 0) or 0
-        return ((u.get("prompt_tokens", 0) - cached) * self.price["in"] + cached * self.price["cached"]
-                + u.get("completion_tokens", 0) * self.price["out"]) / 1e6
+        return ((prompt - cached) * table["in"] + cached * table["cached"]
+                + u.get("completion_tokens", 0) * table["out"]) / 1e6
 
     def redact(self, line):
         """replace the api key value and any 'Bearer <token>' with [REDACTED]"""
@@ -161,8 +186,10 @@ class EmberClient:
                     raise
             else:
                 reply = j["choices"][0]["message"]["content"]
+                cost = self.cost(j.get("usage"))
                 self._write(dict(self._trace_base(content, i, params, files),
-                                 usage=j.get("usage"), cost_usd=round(self.cost(j.get("usage")), 6),
+                                 usage=j.get("usage"),
+                                 cost_usd=round(cost, 6) if cost is not None else None,
                                  secs=round(secs, 2), limits=limits, id=j.get("id"),
                                  finish_reason=(j.get("choices") or [{}])[0].get("finish_reason"),
                                  reply=reply))
